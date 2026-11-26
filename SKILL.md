@@ -11,7 +11,7 @@ Produce code and explanations that let a reviewer understand the purpose, follow
 
 Read repository instructions, relevant implementations, affected callers, and tests before changing code. Establish current contracts, supported versions, and local conventions. Verify old findings and roadmap claims against current code and maintained documentation. Roadmaps do not authorize future phases; respect explicit removals and compatibility decisions.
 
-Choose the smallest coherent change that resolves the task. Avoid unrelated cleanup, public API changes, formatting churn, and speculative features. Preserve existing user changes. Report an out-of-scope improvement only when its concrete benefit warrants attention.
+Choose the smallest coherent change that resolves the task. Avoid unrelated cleanup, formatting churn, and speculative features. Avoid public API changes unless requested or necessary to achieve the requested behavior; update affected consumers and contracts together. Preserve existing user changes. Report an out-of-scope improvement only when its concrete benefit warrants attention.
 
 For review requests, report findings without editing files:
 
@@ -38,7 +38,7 @@ Always use meaningful names for every identifier you introduce or change: variab
 
 - Avoid opaque abbreviations, single-letter placeholders, generic catch-all names, and numbered variations that make readers reconstruct meaning from surrounding code. This includes loop indices, callbacks, reducers, temporary values, and dependency aliases. An established abbreviation is appropriate only when its meaning is clear to the intended maintainer.
 - Choose names from the actual behavior and data, after reading relevant definitions and callers. Keep related concepts consistent and distinguish different roles rather than assigning the same expanded name mechanically. Prefer precise, economical names over unnecessary length or repeated type information.
-- Correct unclear names in existing code within the task's scope. Preserve binding, evaluation order, and behavior; update affected callers, documentation, and tests together. Do not expand an unrelated task solely to rename code elsewhere.
+- Rename existing identifiers when the task changes their meaning or their ambiguity obstructs understanding the affected behavior. Preserve binding, evaluation order, and behavior; update affected callers, documentation, and tests together. Do not expand an unrelated task solely to rename code elsewhere.
 - Preserve spellings required by external APIs, serialized data, frameworks, generated code, or other compatibility contracts. Use descriptive internal names or aliases where those required spellings would otherwise obscure meaning; do not change a contract implicitly through shorthand properties or destructuring.
 
 Before handoff, review names as part of correctness and readability: a reader should be able to identify what each value represents and what each operation does without decoding an abbreviation or tracing unrelated code.
@@ -50,14 +50,14 @@ Judge readability by what a maintainer must remember, infer, and navigate to ass
 - Keep functions and classes centered on coherent responsibilities. Prefer an existing appropriate owner over a new layer. Keep validation and failure handling at the boundary that owns them, preserving useful error context.
 - Use consistent domain names. Expose units, defaults, ownership, compatibility constraints, consumption rules, and lifecycle preconditions where ambiguity matters. Use existing types and interfaces to clarify inputs, outputs, mutation, and failure behavior without wrapping every scalar or documenting every call.
 - Keep related decisions, data, and consequences close. Narrow temporary-state lifetimes and make dependencies, mutations, effect ordering, and cleanup on exceptions or early returns visible. Avoid magic dispatch or implicit fallback that hides consequential behavior.
-- Keep abstraction levels coherent. Let orchestration show meaningful steps; extract detailed mechanics when that reduces reconstruction work. Keep tightly coupled logic and important dependencies together; avoid trivial forwarding helpers, long parameter lists, and extraction merely to shorten methods.
+- Keep abstraction levels coherent. Let orchestration show meaningful steps; extract detailed mechanics when that reduces reconstruction work. Keep tightly coupled logic and important dependencies together; avoid trivial forwarding helpers and extraction merely to shorten methods. Group parameters only when they represent an existing cohesive concept or callers repeatedly confuse their roles; parameter count alone does not require extraction.
 - Consolidate policy only when semantics match and implementations must change together. Similar-looking branches with different contracts may remain separate. Use predictable vocabulary and ordering while exposing meaningful differences.
 - Reduce unnecessary state combinations when contracts permit. Before removing derivable state, establish whether it is an intentional snapshot, cache, retained failure, or other lifetime distinction. Preserve legitimate states and transitions; do not introduce speculative types.
 - Make conditions, defaults, failure paths, and state lifetime explicit. Prefer a clearer existing interface over ambiguous Boolean arguments, double negatives, or hidden mutation. Make consequential trust boundaries traceable, including where untrusted input enters privileged operations, persistence, external services, or executable contexts; keep relevant validation, authorization, and encoding decisions identifiable.
 - When a demonstrated performance requirement justifies less straightforward code, make the constraint and reason for the trade-off discoverable; do not add complexity for speculative gains.
 - Write durable explanations for readers who did not see the conversation. Make significant entry points easy to find and place detailed helpers after the operations they explain when useful and compatible with file conventions. Preserve declaration and initialization order when behavior depends on it.
 
-Group closely related statements with a single blank line within the project's formatting rules. Keep each group focused on one local step. Do not separate every statement, split expressions, or add redundant blank lines immediately inside braces.
+Separate distinct logical steps with one blank line inside methods and functions, within the project's formatting rules. Keep statements together only when they form one tightly connected step. Short steps still deserve separation; do not compress an entire method or function into one block merely because it is short. Do not separate every statement, split expressions, or add redundant blank lines immediately inside braces.
 
 For affected parser phases, speculative execution, lazy or cached results, effect commits, or alternate execution entry points, read [references/execution-lifecycle.md](references/execution-lifecycle.md). Apply only the relevant contracts and checks.
 
@@ -87,11 +87,11 @@ For structural findings, propose a specific remedy and its owner, such as consol
 
 ## Enforce formatting
 
-Formatting is required for new and changed code. Identify applicable repository instructions, coding standards, EditorConfig, formatter/linter configuration, CI commands, and pinned versions before editing. Follow that standard, including an intentionally older one. Discuss migration only when requested or necessary.
+Formatting is required for new and changed code. Format changed statements and enclosing constructs as needed. Format the whole file only when canonical tooling requires it or whole-file formatting is explicitly requested. Identify applicable repository instructions, coding standards, EditorConfig, formatter/linter configuration, CI commands, and pinned versions before editing. Follow that standard, including an intentionally older one. Discuss migration only when requested or necessary.
 
 Read [references/formatting.md](references/formatting.md) when selecting a baseline, changing imports, or resolving formatting/compliance questions. With no declared standard, use its language-specific default and state the choice when material to the diff. For PHP, use its PHP-FIG PER baseline with PSR-1 foundations and supported syntax. Prefer imported short names for external PHP symbols, including global exceptions, with descriptive aliases for collisions; preserve symbol resolution and literal identifiers required by external contracts.
 
-- Follow project layout for control flow and expressions. Put control-flow bodies and separate executable statements on separate lines; wrap dense chains, ternaries, and argument lists at meaningful boundaries. Where discretionary, use multiline complex conditions and explicit grouping for mixed operators; compact clear expressions may remain.
+- Follow project layout for control flow and expressions. Put control-flow bodies and separate executable statements on separate lines. When layout is discretionary, wrap chains, ternaries, and argument lists that combine multiple decisions or operations at meaningful boundaries. Once an argument list or chain is wrapped, put each argument or chain operation on its own line. Where discretionary, use multiline complex conditions and explicit grouping for mixed operators; compact clear expressions may remain.
 - Preserve precedence, operand order, short-circuit behavior, return values, import execution order, strings, fixtures, and generated-file ownership. Do not hoist effectful operands or make evaluation eager for presentation.
 - After final edits, run the canonical project formatter and relevant check mode or formatting linter for affected files or supported changed-line scope, with pinned configuration/version. Fix introduced violations and inspect its diff for unrelated rewrites. Keep necessary whole-file formatting distinguishable; repository-wide formatting requires task scope.
 - The project formatter overrides discretionary preferences here. Do not change configuration, add suppressions, or use formatter-ignore directives merely to enforce or bypass a preference. Inspect IDE settings only when the repository delegates authority to them; a canonical check needs no separate IDE proof.
@@ -99,7 +99,9 @@ Read [references/formatting.md](references/formatting.md) when selecting a basel
 
 ## Build in vertical slices
 
-For work with multiple parts, organize implementation around small, coherent pieces of behavior. Complete each slice through its normal entry point and every layer it needs, including tests, before starting the next slice. Write the slice's tests first and run the relevant checks before moving on.
+For behavior changes with multiple parts, organize implementation around small, coherent pieces of behavior. Complete each slice through its normal entry point and every layer it needs, including tests, before starting the next slice. Write the slice's tests first and run the relevant checks before moving on.
+
+Apply vertical slices and tests-first work to behavior changes. For documentation, formatting, and other changes without observable behavior changes, use appropriate inspection or tooling rather than requiring new tests.
 
 Build shared foundations only as each slice needs them. Implement a whole layer across multiple slices only when a concrete dependency or technical constraint makes incremental delivery impossible. Keep that work to the minimum required, explain the constraint, and resume vertical slices once it is resolved.
 
