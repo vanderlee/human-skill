@@ -40,7 +40,7 @@ These are candidates, not a required list to implement. Other patterns require t
 
 ## Structural concerns in new or changed code
 
-The criteria below guide investigation; they are not independent mandatory project rules. Require concrete evidence of harm in the affected behavior or maintenance task, or an explicit applicable project or user prohibition, before classifying a concern as a mandatory violation. Explain the affected path or concrete change burden. Pattern names and hypothetical future difficulty alone are insufficient; otherwise classify a proposed improvement as optional. Established framework integration conventions remain valid unless this evidence or prohibition applies.
+Use the criteria below to avoid introducing the specific problems they describe. In reviews, classify a concern in new or existing code as required only when an applicable project or user requirement is violated or there is concrete harm to affected behavior or maintenance. Explain the affected path or concrete change burden. Pattern names and hypothetical future difficulty alone are insufficient; otherwise classify a proposed improvement as optional. Established framework integration conventions remain valid unless this evidence or prohibition applies.
 
 - **God object or unrelated responsibilities:** do not add unrelated policies, resource lifetimes, or domain decisions to a catch-all owner. Cohesive orchestration is allowed; diagnose mixed responsibilities from independently changing concerns, not line count.
 - **Spaghetti control flow and hidden effects:** do not introduce tangled branches or dispersed mutations that obscure execution order, cleanup, or failure handling. Make ownership and scope restoration explicit; preserve required early exits.

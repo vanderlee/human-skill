@@ -9,7 +9,7 @@ Read this reference only when the requested work affects parser phases, speculat
 
 ## State and effects
 
-- Preserve boundaries between speculative work (attempts that may be discarded), validation, cached computation (reusing stored results), and committed effects where the system defines them. Discarded attempts and lazy reads (work delayed until needed) must not trigger effects unless the contract explicitly requires them.
+- Preserve boundaries between speculative work (attempts that may be discarded), validation, cached computation (reusing stored results), and committed effects where the system defines them. For speculative work, identify which provisional changes are rolled back on discard and which externally visible effects, if any, the contract permits to survive. For deferred evaluation, identify when work starts, which effects may occur at that point, and whether retries can repeat them.
 - Preserve documented repeat-call behavior, including whether reads are cached and commits are idempotent (repeating an operation has the same effect as doing it once). Do not infer either property from a method name.
 - Distinguish repeated successful calls, retries after failure, and simultaneous calls. Establish their guarantees separately when affected; one does not imply the others. Do not introduce concurrency controls unless the requested work requires them.
 - Establish whether retained results are snapshots (values fixed at creation) or live views of mutable inputs before removing stored state or changing evaluation timing. A snapshot, cache, or retained failure is not redundant merely because its value could be recomputed now.
