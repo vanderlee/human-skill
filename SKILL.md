@@ -61,6 +61,12 @@ Group closely related statements with a single blank line within the project's f
 
 For affected parser phases, speculative execution, lazy or cached results, effect commits, or alternate execution entry points, read [references/execution-lifecycle.md](references/execution-lifecycle.md). Apply only the relevant contracts and checks.
 
+## Organize code by feature
+
+Group code and files by the feature or domain capability they serve. Follow the project's established directory, namespace, and framework conventions. In a project organized by layer, keep feature ownership visible through matching feature subdirectories or names within each layer, as local conventions permit.
+
+Use the existing directory for a feature when it fits. Create a clearly named directory or subdirectory when it gives a coherent group of files an obvious home. Keep feature-specific code with its owner and use the project's shared directories for code with actual cross-feature consumers. Keep file moves within the scope of the task.
+
 ## Refactor only to serve the task
 
 Before editing a function, read its body and affected callers sufficiently to understand its contracts. Refactor existing structure only when it creates a concrete obstacle to implementing or verifying the requested change, or when refactoring is itself requested. Identify the obstacle and make the smallest coherent refactor that removes it. Task-driven refactoring needs no separate request; respect explicit user constraints.
@@ -90,6 +96,22 @@ Read [references/formatting.md](references/formatting.md) when selecting a basel
 - After final edits, run the canonical project formatter and relevant check mode or formatting linter for affected files or supported changed-line scope, with pinned configuration/version. Fix introduced violations and inspect its diff for unrelated rewrites. Keep necessary whole-file formatting distinguishable; repository-wide formatting requires task scope.
 - The project formatter overrides discretionary preferences here. Do not change configuration, add suppressions, or use formatter-ignore directives merely to enforce or bypass a preference. Inspect IDE settings only when the repository delegates authority to them; a canonical check needs no separate IDE proof.
 - If authoritative tooling is unavailable, inspect manually and report unavailable automated verification. Do not silently install tools or claim a gate passed. Resolve documented/configured disagreements from actual conventions and report unresolved conflicts rather than toggling formats. Syntax and behavioral tests do not establish formatting compliance.
+
+## Build in vertical slices
+
+For work with multiple parts, organize implementation around small, coherent pieces of behavior. Complete each slice through its normal entry point and every layer it needs, including tests, before starting the next slice. Write the slice's tests first and run the relevant checks before moving on.
+
+Build shared foundations only as each slice needs them. Implement a whole layer across multiple slices only when a concrete dependency or technical constraint makes incremental delivery impossible. Keep that work to the minimum required, explain the constraint, and resume vertical slices once it is resolved.
+
+## Drive behavior changes with tests
+
+Use test-driven development for new behavior and bug fixes. Follow the repository's test conventions and work in small red, green, refactor cycles.
+
+1. Write or update a focused test before changing the implementation it exercises. Test observable behavior through an established entry point. For a bug fix, capture the reported failure and assert the expected behavior.
+2. Run the test against the current implementation and confirm it fails for the expected reason. Resolve unrelated setup failures before treating the result as evidence.
+3. Make the smallest implementation change that satisfies the test, then rerun it. Refactor as needed while the tests stay green, then run the relevant surrounding tests.
+
+Before a behavior-preserving refactor, run existing tests that cover the affected contract. Add characterization tests first if important behavior lacks coverage. If the test harness cannot run, still write the test first where feasible and report which steps could not be verified.
 
 ## Verify behavior and reviewability
 
